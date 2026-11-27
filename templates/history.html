@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container py-5 d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div><p class="eyebrow">SAVED RESULTS</p><h1 class="display-5 fw-bold">Prediction history</h1><p class="text-secondary mb-0">Every estimate requested on this local application.</p></div>
+    <a class="btn btn-outline-gold" href="{% url 'download_history' %}">Download CSV</a>
+  </div>
+</section>
+<section class="container py-5">
+  <div class="content-card">
+    {% if predictions %}
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Selected date</th><th>Price / gram</th><th>Price / 10 grams</th><th>Created</th></tr></thead>
+      <tbody>{% for item in predictions %}<tr><td>{{ item.selected_date|date:"j F Y" }}</td><td>₹{{ item.predicted_price_per_gram|floatformat:2 }}</td><td>₹{{ item.predicted_price|floatformat:2 }}</td><td>{{ item.created_at|date:"j M Y, H:i" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="empty-state">There are no saved predictions yet. <a href="{% url 'prediction' %}">Make your first estimate.</a></div>{% endif %}
+  </div>
+</section>
+{% endblock %}

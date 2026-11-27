@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Predict a Gold Price{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container py-5">
+    <p class="eyebrow">DATE-BASED FORECAST</p>
+    <h1 class="display-5 fw-bold">Estimate a future gold price</h1>
+    <p class="text-secondary mb-0">Select a future weekday through December 31, 2040. Prices are estimates in INR based on Yahoo Finance gold futures data.</p>
+  </div>
+</section>
+<section class="container py-5">
+  <div class="row justify-content-center g-4">
+    <div class="col-lg-6">
+      <div class="content-card">
+        {% if not model_available %}
+          <div class="alert alert-warning">The forecasting model is not trained yet. Download data and train it using the commands in <a href="{% url 'about' %}">About / setup</a>.</div>
+        {% endif %}
+        <form method="post" id="prediction-form">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <label class="form-label fw-semibold" for="{{ form.selected_date.id_for_label }}">{{ form.selected_date.label }}</label>
+          {{ form.selected_date }}
+          {% for error in form.selected_date.errors %}<div class="text-danger small mt-2">{{ error }}</div>{% endfor %}
+          <div class="form-text mt-2">The forecast advances across weekdays recursively; weekends are not accepted. Longer horizons are highly uncertain because each estimate feeds into later estimates.</div>
+          <button type="submit" class="btn btn-gold btn-lg w-100 mt-4" {% if not model_available %}disabled{% endif %}>
+            <span class="button-label">Predict gold price</span><span class="button-loading d-none"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Calculating…</span>
+          </button>
+        </form>
+      </div>
+    </div>
+    {% if result %}
+    <div class="col-lg-6">
+      <div class="result-card">
+        <p class="eyebrow">ESTIMATE FOR {{ selected_date|date:"j F Y"|upper }}</p>
+        <h2 class="h5 text-secondary">Estimated price</h2>
+        <div class="result-main">₹{{ result.price_per_10g|floatformat:2 }}</div>
+        <div class="text-muted">per 10 grams</div>
+        <div class="gold-divider"></div>
+        <div class="d-flex justify-content-between align-items-center py-2"><span>Approx. per gram</span><strong>₹{{ result.price_per_gram|floatformat:2 }}</strong></div>
+        <div class="d-flex justify-content-between align-items-center py-2"><span>Movement vs latest observed close</span><strong class="movement-{{ result.movement }}">{{ result.movement|title }} ({{ result.change_percent|floatformat:2 }}%)</strong></div>
+        <p class="small text-muted mt-3 mb-0">Movement compares this estimate with the last historical close ({{ result.reference_price_per_10g|floatformat:2 }} per 10 g). It is not a probability or a guarantee.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <p class="disclaimer mt-4"><strong>Important:</strong> This machine-learning output is an estimate based on historical futures prices. It does not account for future economic events, taxes, local premiums, or retail jewellery charges, and is not guaranteed to match future spot or retail gold prices.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}About the Forecast{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container py-5"><p class="eyebrow">ABOUT THIS PROJECT</p><h1 class="display-5 fw-bold">Transparent by design</h1><p class="text-secondary mb-0">A local Django application for exploring a date-based gold futures forecasting workflow.</p></div>
+</section>
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-7"><div class="content-card h-100">
+      <h2 class="h4">Data source and units</h2>
+      <p>Training data is downloaded from Yahoo Finance using <code>yfinance</code>: <strong>GC=F</strong> (COMEX gold futures, quoted in USD per troy ounce) and <strong>INR=X</strong> (USD/INR exchange rate). Daily OHLC prices are converted to INR per 10 grams using <code>USD/INR × USD/oz × 10 ÷ 31.1034768</code>. The resulting values are futures-derived estimates, not Indian retail or local spot quotes.</p>
+      <p>The CSV stores Date, Gold Price, Open Price, High Price, Low Price, and Closing Price; all price fields are INR per 10 grams. Gold Price is the closing-price target. Source availability and terms may change; refresh the downloaded data before retraining.</p>
+      <h2 class="h4 mt-4">Model and evaluation</h2>
+      <p>A Random Forest regressor uses calendar features plus lagged closes and trailing means. The last 20% of usable dates is held out in chronological order, without shuffling. Reported metrics describe one-step holdout predictions, not guaranteed multi-step forecast accuracy.</p>
+      <p>Future forecasts are recursive: after the latest observed close, each weekday's estimate becomes lag input for the next weekday. This version skips weekends but does not model exchange holidays; forecast uncertainty grows with horizon.</p>
+    </div></div>
+    <div class="col-lg-5"><div class="content-card h-100">
+      <h2 class="h4">Run locally on Windows</h2>
+      <ol class="setup-steps">
+        <li>Create and activate a virtual environment: <code>py -m venv .venv</code>, then <code>.venv\Scripts\activate</code>.</li>
+        <li>Install dependencies: <code>py -m pip install -r requirements.txt</code>.</li>
+        <li>Download real data and train: <code>py ml\train_model.py --download</code>.</li>
+        <li>Create database tables: <code>py manage.py migrate</code>.</li>
+        <li>Start the site: <code>py manage.py runserver</code>.</li>
+        <li>Optional admin: <code>py manage.py createsuperuser</code>, then visit <code>/admin/</code>.</li>
+      </ol>
+      <p class="small text-secondary mb-0">You can instead place a correctly formatted CSV at <code>dataset\gold_prices.csv</code> and run <code>py ml\train_model.py</code>. See README.md for details.</p>
+    </div></div>
+  </div>
+  <div class="disclaimer mt-4"><strong>Financial disclaimer:</strong> Predictions are machine-learning estimates based on historical data, not financial advice and not guaranteed future gold market prices. Actual prices can differ substantially due to market movements, exchange rates, local premiums, taxes, and fees.</div>
+</section>
+{% endblock %}

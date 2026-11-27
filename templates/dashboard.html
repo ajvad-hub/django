@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Forecast Dashboard{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container py-5"><p class="eyebrow">MODEL MONITOR</p><h1 class="display-5 fw-bold">Forecast dashboard</h1><p class="text-secondary mb-0">Historical observations, recursive projections, and a chronological holdout evaluation.</p></div>
+</section>
+<section class="container py-5">
+  {% if metrics %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl"><div class="metric-card"><span>MAE</span><strong>₹{{ metrics.mae|floatformat:2 }}</strong><small>per 10 g</small></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric-card"><span>MSE</span><strong>{{ metrics.mse|floatformat:2 }}</strong><small>(INR / 10 g)²</small></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric-card"><span>RMSE</span><strong>₹{{ metrics.rmse|floatformat:2 }}</strong><small>per 10 g</small></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric-card"><span>R²</span><strong>{{ metrics.r2|floatformat:3 }}</strong><small>holdout score</small></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="metric-card"><span>Test observations</span><strong>{{ metrics.test_rows }}</strong><small>latest chronological 20%</small></div></div>
+  </div>
+  <div class="content-card mb-4"><h2 class="h4">Historical and recursive forecast</h2><p class="text-secondary small">The forecast line starts after the last training observation ({{ model_last_date }}). The short projection shown is generated recursively.</p><canvas id="forecastChart" aria-label="Historical and future predicted gold prices"></canvas></div>
+  <div class="content-card mb-4"><h2 class="h4">Actual vs predicted holdout</h2><p class="text-secondary small">One-step-ahead predictions on the held-out chronological period; lag features here use earlier observed closes.</p><canvas id="evaluationChart" aria-label="Actual versus predicted holdout comparison"></canvas></div>
+  {{ history|json_script:"history-data" }}
+  {{ future_forecast|json_script:"forecast-data" }}
+  {{ evaluation|json_script:"evaluation-data" }}
+  {% else %}
+  <div class="empty-state">The trained model is not available. Follow the setup instructions to download real historical observations and train the model.</div>
+  {% endif %}
+  <div class="row g-3 mt-2">
+    <div class="col-lg-7"><div class="content-card h-100"><h2 class="h4">Recent predictions</h2>
+      {% if predictions %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Estimate / 10 g</th><th>Saved</th></tr></thead><tbody>{% for item in predictions %}<tr><td>{{ item.selected_date|date:"j M Y" }}</td><td>₹{{ item.predicted_price|floatformat:2 }}</td><td>{{ item.created_at|date:"j M Y H:i" }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="text-secondary mb-0">No predictions have been saved yet.</p>{% endif %}
+    </div></div>
+    <div class="col-lg-5"><div class="content-card h-100"><h2 class="h4">Reading the metrics</h2><p class="text-secondary">MAE and RMSE are in INR per 10 grams; MSE is in squared INR per 10 grams. Lower error scores are better. R² can be negative and is not a probability or guarantee of future performance.</p><p class="small text-muted mb-0">Holdout scores are historical, one-step estimates. Multi-day forecasts recursively feed each model estimate into subsequent weekday lag features, so uncertainty compounds over time.</p></div></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>GoldCharts.renderForecast("forecastChart", "history-data", "forecast-data"); GoldCharts.renderEvaluation("evaluationChart", "evaluation-data");</script>{% endblock %}
