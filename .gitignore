@@ -4,5 +4,6 @@ __pycache__/
 db.sqlite3
 dataset/*.csv
 ml/*.joblib
+!ml/gold_price_model.joblib
 ml/model_evaluation.png
 staticfiles/

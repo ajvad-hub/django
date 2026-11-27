@@ -66,4 +66,4 @@ static/js/script.js       Loading feedback and Chart.js charts
 requirements.txt          Python dependencies
 ```
 
-For a non-local deployment, set a private `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, and `DJANGO_ALLOWED_HOSTS`; configure HTTPS and other production settings before exposing the service.
+For a non-local deployment, set a private `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, and `DJANGO_ALLOWED_HOSTS`; configure HTTPS and other production settings before exposing the service. The trained `ml/gold_price_model.joblib` artifact must be included in the deployed source; it is not regenerated automatically on Render. This specific artifact is included while other `*.joblib` files remain ignored.
